@@ -31,9 +31,10 @@ void ObjModel::parseVerticesAndIndices(tinyobj::attrib_t& attrib, tinyobj::shape
         int norm_idx = index.normal_index*3;
         int uv_idx = index.texcoord_index*2;
 
+        // Revert to "-1 * y" if coordinates flip from loading.
         Vertex vert{
-            .pos =      {coords[vert_idx+0],    -coords[vert_idx+1],    coords[vert_idx+2]},
-            .normal =   {normals[norm_idx+0],   -normals[norm_idx+1],   normals[norm_idx+2]},
+            .pos =      {coords[vert_idx+0],     coords[vert_idx+1],    coords[vert_idx+2]},
+            .normal =   {normals[norm_idx+0],    normals[norm_idx+1],   normals[norm_idx+2]},
             .uv =       {texcoords[uv_idx+0],1.0-texcoords[uv_idx+1]}
         };
 
