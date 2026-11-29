@@ -40,6 +40,7 @@ class DescriptorSetAllocator{
         std::vector<VkDescriptorSetLayout> layouts;
         std::vector<uint32_t> variablesizes;
 
+        void Add(VkDescriptorSetLayout layout);
         void Add(VkDescriptorSetLayout layout, uint32_t variablesize);
         void Allocate(FullDevice& vk, Descriptors& descriptors);
 };

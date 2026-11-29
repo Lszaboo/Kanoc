@@ -44,8 +44,6 @@ void ObjModel::parseVerticesAndIndices(tinyobj::attrib_t& attrib, tinyobj::shape
 }
 
 ObjModel ObjModel::Build(FullDevice& vk, const std::string& path){
-    ObjModel objmodel;
-
     tinyobj::attrib_t attrib; // Vertex data
     std::vector<tinyobj::shape_t> shapes; // Indices
     std::vector<tinyobj::material_t> materials; // Materials
@@ -54,6 +52,12 @@ ObjModel ObjModel::Build(FullDevice& vk, const std::string& path){
     std::vector<Vertex> vertices;
     std::vector<glm::uint16_t> indices;
     ObjModel::parseVerticesAndIndices(attrib, shapes[0], vertices, indices);
+
+    return ObjModel::Build(vk, vertices, indices);
+}
+
+ObjModel ObjModel::Build(FullDevice &vk, std::vector<Vertex> &vertices, std::vector<glm::uint16_t> &indices){
+    ObjModel objmodel;
 
     VkDeviceSize vertexSize = { sizeof(Vertex) * vertices.size() };
     VkDeviceSize indexSize = { sizeof(uint16_t) * indices.size() };

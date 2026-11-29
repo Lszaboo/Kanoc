@@ -79,6 +79,10 @@ VkDescriptorPool DescriptorPoolBuilder::Build(FullDevice& vk, uint32_t maxSets){
     return pool;
 }
 
+void DescriptorSetAllocator::Add(VkDescriptorSetLayout layout){
+    Add(layout, 0);
+}
+
 void DescriptorSetAllocator::Add(VkDescriptorSetLayout layout, uint32_t variablesize){
     layouts.push_back(layout);
     variablesizes.push_back(variablesize);

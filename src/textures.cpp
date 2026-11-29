@@ -18,7 +18,13 @@
 
 // SampledTexture
 
-void SamplerTexture::InitFromFile(FullDevice& vk, VkCommandPool& cbpool, GraphicsQueue& queue ,std::string path){
+SamplerTexture SamplerTexture::Build(FullDevice &vk, VkCommandPool &cbpool, GraphicsQueue &queue, const std::string& path){
+    SamplerTexture stexture;
+    stexture.InitFromFile(vk, cbpool, queue, path);
+    return stexture;
+}
+
+void SamplerTexture::InitFromFile(FullDevice& vk, VkCommandPool& cbpool, GraphicsQueue& queue , const std::string& path){
     ktxTexture* ktxTexture{ nullptr };
     ktxTexture_CreateFromNamedFile(path.c_str(), KTX_TEXTURE_CREATE_LOAD_IMAGE_DATA_BIT, &ktxTexture);
 

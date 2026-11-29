@@ -37,19 +37,21 @@ class BufferBuilder{
 
 class ObjModel{
     public:
-        Buffer buf;
-        uint32_t indexcount;
-        uint32_t vertexcount;
-
-        static ObjModel Build(FullDevice& vk, const std::string& path);
-
-        void Destroy(FullDevice& vk);
 
         struct Vertex{
             glm::vec3 pos;
             glm::vec3 normal;
             glm::vec2 uv;
         };
+
+        Buffer buf;
+        uint32_t indexcount;
+        uint32_t vertexcount;
+
+        static ObjModel Build(FullDevice& vk, const std::string& path);
+        static ObjModel Build(FullDevice& vk, std::vector<Vertex>& vertices, std::vector<glm::uint16_t>& indices);
+
+        void Destroy(FullDevice& vk);
 
     protected:
         static void parseVerticesAndIndices(tinyobj::attrib_t& attrib, tinyobj::shape_t& shape, std::vector<Vertex>& vertices, std::vector<glm::uint16_t>& indices);
