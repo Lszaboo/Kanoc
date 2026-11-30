@@ -24,7 +24,7 @@ SamplerTexture SamplerTexture::Build(FullDevice &vk, VkCommandPool &cbpool, Grap
     return stexture;
 }
 
-void SamplerTexture::InitFromFile(FullDevice& vk, VkCommandPool& cbpool, GraphicsQueue& queue , const std::string& path){
+void SamplerTexture::InitFromFile(FullDevice& vk, VkCommandPool& cbpool, GraphicsQueue& queue , const std::string& path, bool nearestEnabled){
     ktxTexture* ktxTexture{ nullptr };
     ktxTexture_CreateFromNamedFile(path.c_str(), KTX_TEXTURE_CREATE_LOAD_IMAGE_DATA_BIT, &ktxTexture);
 
@@ -64,15 +64,27 @@ void SamplerTexture::InitFromFile(FullDevice& vk, VkCommandPool& cbpool, Graphic
     cb.End(vk, queue);
 
     // sampler
-    samplerci = {
-        .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
-        .magFilter = VK_FILTER_LINEAR,
-        .minFilter = VK_FILTER_LINEAR,
-        .mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR,
-        .anisotropyEnable = VK_TRUE,
-        .maxAnisotropy = 8.0f, // 8 is a widely supported value for max anisotropy
-        .maxLod = (float)ktxTexture->numLevels,
-    };
+    if (nearestEnabled) {
+        samplerci = {
+            .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
+            .magFilter = VK_FILTER_NEAREST,
+            .minFilter = VK_FILTER_NEAREST,
+            .mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST,
+            .anisotropyEnable = VK_TRUE,
+            .maxAnisotropy = 8.0f, // 8 is a widely supported value for max anisotropy
+            .maxLod = (float)ktxTexture->numLevels,
+        };
+    }else{
+        samplerci = {
+            .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
+            .magFilter = VK_FILTER_LINEAR,
+            .minFilter = VK_FILTER_LINEAR,
+            .mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR,
+            .anisotropyEnable = VK_TRUE,
+            .maxAnisotropy = 8.0f, // 8 is a widely supported value for max anisotropy
+            .maxLod = (float)ktxTexture->numLevels,
+        };
+    }
     createSampler(vk);
 
     // destroy staging buffer
