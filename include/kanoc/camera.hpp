@@ -1,5 +1,7 @@
 #pragma once
 
+#include "kanoc/glfw_module.hpp"
+
 #include <glm/ext/scalar_constants.hpp>
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
@@ -42,6 +44,8 @@ class FPSFreeCam{
         glm::vec3 left;
         glm::vec3 up;
 
+        bool moveCam = false;
+
         void addUpRotation(float alfaRot);
         void addLeftRotation(float betaRot);
 
@@ -52,6 +56,10 @@ class FPSFreeCam{
 
         void Init(CameraMatrices* camMats);
         void update(double deltaTime);
+
+        void cursorPosChanged(glm::vec2 oldRawCursorPos, glm::vec2 newRawCursorPos);
+        void keyPressed(GLFWModule& glfwmod,int key);
+        void keyReleased(int key);
 
     protected:
         void updateDirections();

@@ -1,6 +1,10 @@
 #include "kanoc/camera.hpp"
+#include "kanoc/glfw_module.hpp"
 
 #include <cmath>
+
+#include <GLFW/glfw3.h>
+
 #include <glm/common.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
@@ -17,6 +21,8 @@ void CameraMatrices::update(){
     vpinv = glm::inverse(vp);
 }
 
+
+
 void FPSFreeCam::Init(CameraMatrices *camMats){
     this->camMats = camMats;
 
@@ -26,6 +32,49 @@ void FPSFreeCam::Init(CameraMatrices *camMats){
     beta = atan2(direction.z, direction.x);
 
     updateDirections();
+}
+
+void FPSFreeCam::cursorPosChanged(glm::vec2 oldRawCursorPos, glm::vec2 newRawCursorPos){
+    if (moveCam) {
+        glm::vec2 rot = newRawCursorPos - oldRawCursorPos;
+        addUpRotation(rot.y);
+        addLeftRotation(rot.x);
+    }
+}
+
+void FPSFreeCam::keyPressed(GLFWModule& glfwmod, int key){
+    if (key == GLFW_KEY_W) {
+        addForwardMotion(1);
+    }else if (key == GLFW_KEY_S) {
+        addForwardMotion(-1);
+    }else if (key == GLFW_KEY_A) {
+        addLeftMotion(1);
+    }else if (key == GLFW_KEY_D) {
+        addLeftMotion(-1);
+    }else if (key == GLFW_KEY_E) {
+        addUpMotion(1);
+    }else if (key == GLFW_KEY_Q) {
+        addUpMotion(-1);
+    }else if (key == GLFW_KEY_H) {
+        moveCam = !moveCam;
+        glfwmod.changeCursorVisinility(moveCam);
+    }
+}
+
+void FPSFreeCam::keyReleased(int key){
+    if (key == GLFW_KEY_W) {
+        addForwardMotion(-1);
+    }else if (key == GLFW_KEY_S) {
+        addForwardMotion(1);
+    }else if (key == GLFW_KEY_A) {
+        addLeftMotion(-1);
+    }else if (key == GLFW_KEY_D) {
+        addLeftMotion(1);
+    }else if (key == GLFW_KEY_E) {
+        addUpMotion(-1);
+    }else if (key == GLFW_KEY_Q) {
+        addUpMotion(1);
+    }
 }
 
 void FPSFreeCam::addUpRotation(float alfaRot){
