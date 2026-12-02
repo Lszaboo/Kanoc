@@ -11,7 +11,6 @@
 #include <filesystem>
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_int2.hpp>
-#include <set>
 #include <string>
 #include <vector>
 #include <format>
@@ -25,9 +24,8 @@ class Modules{
 
         // Settings related variables
         JSONFile settings;
-        std::vector<float> settingsScaleOptions = {
-            0.5, 0.75, 1.0, 1.5, 2.0
-        };
+        std::vector<float> settingsScaleOptions;
+        std::vector<std::string> settingScaleNames;
 
         // App related general variables
         std::string workingPath;
@@ -43,6 +41,14 @@ class Modules{
 
             settings.name = "Settings";
             settings.Load("kanoc_settings.json");
+            settingsScaleOptions = {
+                0.5, 0.75, 1.0, 1.5, 2.0
+            };
+            for (auto& scale : settingsScaleOptions) {
+                settingScaleNames.push_back(std::format(
+                    "{0:.2f}x##SCALES", scale
+                ));
+            }
 
             glfwmod.Init(
                 app,
@@ -82,13 +88,12 @@ class Modules{
                 ImGui::Separator();
 
                 ImGui::Text("Set Scale:");
-                for (float& scale : settingsScaleOptions) {
-                    // FIXME: precalculate these strings.
-                    std::string buttonStr = std::format(
-                        "{0:.2f}x##SCALES", scale
-                    );
+                for (int i=0; i<settingsScaleOptions.size(); i++) {
+                    float scale = settingsScaleOptions[i];
+                    std::string name = settingScaleNames[i];
+
                     ImGui::SameLine();
-                    if (ImGui::RadioButton(buttonStr.c_str(), scale == guimod.getGuiScale())) {
+                    if (ImGui::RadioButton(name.c_str(), scale == guimod.getGuiScale())) {
                         guimod.setGuiScale(scale);
                     }
                 }
