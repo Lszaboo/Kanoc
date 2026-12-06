@@ -210,7 +210,7 @@ void VkModule::initSwapchain(InitStack &init, GLFWModule &glfw){
         .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
         .surface = ssc.surface,
         .minImageCount = surfaceCaps.minImageCount,
-        .imageFormat = VK_FORMAT_B8G8R8A8_SRGB ,
+        .imageFormat = VK_FORMAT_B8G8R8A8_UNORM, // Fixes brightness issue with VK_FORMAT_B8G8R8A8_SRGB.
         .imageColorSpace = VK_COLORSPACE_SRGB_NONLINEAR_KHR,
         .imageExtent{.width = swapchainExtent.width, .height = swapchainExtent.height },
         .imageArrayLayers = 1,
