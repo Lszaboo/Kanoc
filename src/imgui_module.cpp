@@ -1,5 +1,6 @@
 #include "kanoc/imgui_module.hpp"
 #include "kanoc/cmd_helpers.hpp"
+#include "kanoc/jsonfile.hpp"
 #include "kanoc/vk_module.hpp"
 #include "kanoc/chk.hpp"
 #include "imgui.h"
@@ -122,7 +123,7 @@ void ImGuiModule::RecordRenderCommands(uint32_t &frameIndex, VkModule &vk){
     ImGui_ImplVulkan_RenderDrawData(data, vk.frameCommandBuffers[frameIndex]);
 }
 
-void ImGuiModule::Save(JSONFile &f){
+void ImGuiModule::Save(JSONFile& f){
     size_t saveStrSize = 0;
     const char* saveStr = ImGui::SaveIniSettingsToMemory(&saveStrSize);
     f.j["imgui"]["ini"] = std::string(saveStr, saveStrSize);
@@ -130,7 +131,7 @@ void ImGuiModule::Save(JSONFile &f){
     io->WantSaveIniSettings = false;
 }
 
-void ImGuiModule::Destroy(VkModule &vk){
+void ImGuiModule::Destroy(VkModule& vk){
     vkDeviceWaitIdle(vk.vk.ldevice.handle);
 
     ImGui_ImplVulkan_Shutdown();
@@ -140,6 +141,16 @@ void ImGuiModule::Destroy(VkModule &vk){
     ImGui::DestroyContext();
 
     vkDestroyDescriptorPool(vk.vk.ldevice.handle, pool, nullptr);
+}
+
+void ImGuiModule::InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f){
+    Init(glfw, vk, workingPath);
+    Load(f);
+}
+
+void ImGuiModule::SaveAndDestroy(JSONFile& f, VkModule& vk){
+    Save(f);
+    Destroy(vk);
 }
 
 void ImGuiModule::recreateImGui(VkModule &vk){

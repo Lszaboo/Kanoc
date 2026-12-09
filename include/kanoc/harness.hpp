@@ -4,6 +4,7 @@
 #include "kanoc/cmd_helpers.hpp"
 #include "kanoc/glfw_module.hpp"
 #include "kanoc/imgui_module.hpp"
+#include "kanoc/jsonfile.hpp"
 #include "kanoc/settings_window.hpp"
 #include "kanoc/vk_module.hpp"
 #include <GLFW/glfw3.h>
@@ -36,30 +37,26 @@ class Modules{
             workingPath = dir.string();
 
             settingsWin.Load();
-
-            glfwmod.Init(
+            glfwmod.InitAndLoad(
                 app,
                 Modules::cursorPosCallback<AppT>,
                 Modules::cursorClickCallback<AppT>,
-                Modules::keyCallback<AppT>
+                Modules::keyCallback<AppT>,
+                settingsWin.jfile
             );
-            glfwmod.Load(settingsWin.jfile);
-
             vkmod.Init(glfwmod);
-
-            guimod.Init(glfwmod, vkmod, workingPath);
-            guimod.Load(settingsWin.jfile);
+            guimod.InitAndLoad(
+                glfwmod,
+                vkmod,
+                workingPath,
+                settingsWin.jfile
+            );
         }
 
         void Destroy(){
-            guimod.Save(settingsWin.jfile);
-            guimod.Destroy(vkmod);
-
+            guimod.SaveAndDestroy(settingsWin.jfile, vkmod);
             vkmod.Destroy();
-
-            glfwmod.Save(settingsWin.jfile);
-            glfwmod.Destroy();
-
+            glfwmod.SaveAndDestroy(settingsWin.jfile);
             settingsWin.Save();
         }
 

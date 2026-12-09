@@ -53,7 +53,7 @@ class GLFWModule{
             glfwSetWindowSize(window, windowDimsX, windowDimsY);
         }
 
-        void Save(JSONFile &f){
+        void Save(JSONFile& f){
             glm::ivec2 wsize;
             glfwGetWindowSize(window, &wsize.x, &wsize.y);
 
@@ -64,6 +64,23 @@ class GLFWModule{
         void Destroy(){
             glfwDestroyWindow(window);
             glfwTerminate();
+        }
+
+        template<typename AppT>
+        void InitAndLoad(
+            AppT* app,
+            GLFWcursorposfun cursormovefun,
+            GLFWmousebuttonfun cursorbuttonfun,
+            GLFWkeyfun keyfun,
+            JSONFile& f
+        ){
+            Init(app, cursormovefun, cursorbuttonfun, keyfun);
+            Load(f);
+        }
+
+        void SaveAndDestroy(JSONFile& f){
+            Save(f);
+            Destroy();
         }
 
         void fillRequiredExtensions(Extensions& extensions){

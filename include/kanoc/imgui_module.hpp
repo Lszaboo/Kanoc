@@ -33,6 +33,9 @@ class ImGuiModule{
         void Save(JSONFile& f);
         void Destroy(VkModule &vk);
 
+        void InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f);
+        void SaveAndDestroy(JSONFile& f, VkModule& vk);
+
         void updateSettingsGui();
 
     protected:
