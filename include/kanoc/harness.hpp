@@ -4,7 +4,7 @@
 #include "kanoc/cmd_helpers.hpp"
 #include "kanoc/glfw_module.hpp"
 #include "kanoc/imgui_module.hpp"
-#include "kanoc/jsonfile.hpp"
+#include "kanoc/settings_window.hpp"
 #include "kanoc/vk_module.hpp"
 #include <GLFW/glfw3.h>
 #include <cstdio>
@@ -12,8 +12,6 @@
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_int2.hpp>
 #include <string>
-#include <vector>
-#include <format>
 
 class Modules{
     public:
@@ -22,10 +20,8 @@ class Modules{
         VkModule vkmod;
         ImGuiModule guimod;
 
-        // Settings related variables
-        JSONFile settings;
-        std::vector<float> settingsScaleOptions;
-        std::vector<std::string> settingScaleNames;
+        // Gui related Windows
+        SettingsWindow settingsWin;
 
         // App related general variables
         std::string workingPath;
@@ -39,16 +35,7 @@ class Modules{
             auto dir = std::filesystem::absolute(argvzero).parent_path();
             workingPath = dir.string();
 
-            settings.name = "Settings";
-            settings.Load("kanoc_settings.json");
-            settingsScaleOptions = {
-                0.5, 0.75, 1.0, 1.5, 2.0
-            };
-            for (auto& scale : settingsScaleOptions) {
-                settingScaleNames.push_back(std::format(
-                    "{0:.2f}x##SCALES", scale
-                ));
-            }
+            settingsWin.Load();
 
             glfwmod.Init(
                 app,
@@ -56,49 +43,30 @@ class Modules{
                 Modules::cursorClickCallback<AppT>,
                 Modules::keyCallback<AppT>
             );
-            glfwmod.Load(settings);
+            glfwmod.Load(settingsWin.jfile);
 
             vkmod.Init(glfwmod);
 
             guimod.Init(glfwmod, vkmod, workingPath);
-            guimod.Load(settings);
+            guimod.Load(settingsWin.jfile);
         }
 
         void Destroy(){
-            guimod.Save(settings);
+            guimod.Save(settingsWin.jfile);
             guimod.Destroy(vkmod);
 
             vkmod.Destroy();
 
-            glfwmod.Save(settings);
+            glfwmod.Save(settingsWin.jfile);
             glfwmod.Destroy();
 
-            settings.Save("kanoc_settings.json");
+            settingsWin.Save();
         }
 
         void updateDeltaTime(){
             oldTime = time;
             time = glfwGetTime();
             deltaTime = time - oldTime;
-        }
-
-        void updateSettingsGui(){
-            if (ImGui::Begin("Settings")) {
-                ImGui::Text("ImGui");
-                ImGui::Separator();
-
-                ImGui::Text("Set Scale:");
-                for (int i=0; i<settingsScaleOptions.size(); i++) {
-                    float scale = settingsScaleOptions[i];
-                    std::string name = settingScaleNames[i];
-
-                    ImGui::SameLine();
-                    if (ImGui::RadioButton(name.c_str(), scale == guimod.getGuiScale())) {
-                        guimod.setGuiScale(scale);
-                    }
-                }
-            }
-            ImGui::End();
         }
 
     protected:

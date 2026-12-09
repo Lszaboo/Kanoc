@@ -22,3 +22,4 @@
 #include "kanoc/textures.hpp"
 #include "kanoc/vk_module.hpp"
 #include "kanoc/vkwrap.hpp"
+#include "kanoc/settings_window.hpp"

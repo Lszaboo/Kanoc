@@ -8,9 +8,7 @@
 #include "imgui_impl_vulkan.h"
 #include "nlohmann/json_fwd.hpp"
 #include <cstddef>
-#include <fstream>
-#include <ostream>
-#include <sstream>
+#include <format>
 #include <vulkan/vulkan_core.h>
 #include <nlohmann/json.hpp>
 
@@ -57,16 +55,21 @@ void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workin
 }
 
 void ImGuiModule::Load(JSONFile &f){
+    // Disable .ini and load from disk.
     io->IniFilename = nullptr;
-    std::string iniStr = "";
-    float scale = 1.0;
-
-    if (f.existed) {
-        iniStr = f.j["imgui"]["ini"];
-        scale = f.j["imgui"]["guiScale"];
-    }
-
+    std::string iniStr = f.exists({"imgui", "ini"}) ? f.j["imgui"]["ini"] : "";
     ImGui::LoadIniSettingsFromMemory(iniStr.c_str(), iniStr.size());
+
+    // Load scale from disk.
+    guiScaleOptions = {
+        0.5, 0.75, 1.0, 1.5, 2.0
+    };
+    for (auto& scale : guiScaleOptions) {
+        guiScaleOptionNames.push_back(std::format(
+            "{0:.2f}x##SCALES", scale
+        ));
+    }
+    float scale = f.exists({"imgui", "guiScale"}) ? static_cast<float>(f.j["imgui"]["guiScale"]) : 1.0;
     setGuiScale(scale);
 }
 
@@ -141,4 +144,18 @@ void ImGuiModule::Destroy(VkModule &vk){
 
 void ImGuiModule::recreateImGui(VkModule &vk){
     ImGui_ImplVulkan_SetMinImageCount(vk.ssc.swapchainci.minImageCount);
+}
+
+void ImGuiModule::updateSettingsGui(){
+    ImGui::Text("Set ImGui scale:");
+    ImGui::Separator();
+    for (int i=0; i<guiScaleOptions.size(); i++) {
+        float scale = guiScaleOptions[i];
+        std::string name = guiScaleOptionNames[i];
+
+        ImGui::SameLine();
+        if (ImGui::RadioButton(name.c_str(), scale == getGuiScale())) {
+            setGuiScale(scale);
+        }
+    }
 }

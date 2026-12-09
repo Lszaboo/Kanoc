@@ -33,8 +33,13 @@ class ImGuiModule{
         void Save(JSONFile& f);
         void Destroy(VkModule &vk);
 
+        void updateSettingsGui();
+
     protected:
         ImFont* textFont;
         ImFont* iconFont;
-        float guiScale = 1.0;
+
+        float guiScale;
+        std::vector<float> guiScaleOptions;
+        std::vector<std::string> guiScaleOptionNames;
 };

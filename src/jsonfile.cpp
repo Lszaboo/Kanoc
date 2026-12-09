@@ -8,7 +8,6 @@
 
 void JSONFile::Load(const std::string& path){
     CMD_PRINT(CMD_BRACKETS(name, CMD_BOLDGREEN) << ": loading \"" << path << "\"...");
-    existed = false;
     std::ifstream fi(path);
 
     if (!fi.is_open()) {
@@ -18,7 +17,6 @@ void JSONFile::Load(const std::string& path){
         std::stringstream sstream;
         sstream << fi.rdbuf();
         j = json::parse(sstream.str());
-        existed = true;
     }
 
     fi.close();
@@ -32,4 +30,18 @@ void JSONFile::Save(const std::string& path){
     f << jsonStr;
 
     f.close();
+}
+
+
+bool JSONFile::exists(const std::vector<std::string>& names){
+    auto path = j;
+
+    for (int i=0; i<names.size(); i++) {
+        if (!path.is_object() && !path.contains(names[i])) {
+            return false;
+        }
+        path = path[names[i]];
+    }
+
+    return true;
 }

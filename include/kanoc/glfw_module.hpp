@@ -13,6 +13,7 @@
 #include <vector>
 #include <iostream>
 
+#include "imgui.h"
 #include "kanoc/devices.hpp"
 #include "kanoc/jsonfile.hpp"
 
@@ -47,11 +48,9 @@ class GLFWModule{
         }
 
         void Load(JSONFile &f){
-            if (f.existed) {
-                int windowDimsX = f.j["glfw"]["windowDims"]["x"];
-                int windowDimsY = f.j["glfw"]["windowDims"]["y"];
-                glfwSetWindowSize(window, windowDimsX, windowDimsY);
-            }
+            int windowDimsX = f.exists({"glfw","windowDims","x"}) ? static_cast<int>(f.j["glfw"]["windowDims"]["x"]) : 1280;
+            int windowDimsY = f.exists({"glfw","windowDims","y"}) ? static_cast<int>(f.j["glfw"]["windowDims"]["y"]) : 720;
+            glfwSetWindowSize(window, windowDimsX, windowDimsY);
         }
 
         void Save(JSONFile &f){

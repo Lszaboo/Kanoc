@@ -7,9 +7,10 @@ using json = nlohmann::json;
 class JSONFile{
     public:
         json j;
-        bool existed = false;
         std::string name = "";
 
         void Load(const std::string& path);
         void Save(const std::string& path);
+
+        bool exists(const std::vector<std::string>& names);
 };
