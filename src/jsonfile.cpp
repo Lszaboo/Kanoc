@@ -1,8 +1,10 @@
 #include "kanoc/jsonfile.hpp"
 
+#include <cassert>
 #include <fstream>
 #include <ostream>
 #include <sstream>
+#include <string>
 
 #include "kanoc/cmd_helpers.hpp"
 
@@ -34,14 +36,32 @@ void JSONFile::Save(const std::string& path){
 
 
 bool JSONFile::exists(const std::vector<std::string>& names){
-    auto path = j;
+    return JSONFile::Exists(j, names);
+}
 
-    for (int i=0; i<names.size(); i++) {
-        if (!path.is_object() && !path.contains(names[i])) {
+json* JSONFile::get(const std::vector<std::string>& names){
+    return JSONFile::Get(j, names);
+}
+
+bool JSONFile::Exists(json& j, const std::vector<std::string>& names){
+    json* path = &j;
+
+    for (const auto& name : names) {
+        if (!path->contains(name)) {
             return false;
         }
-        path = path[names[i]];
+        path = &((*path)[name]);
     }
 
     return true;
+}
+
+json* JSONFile::Get(json& j, const std::vector<std::string>& names){
+    assert(JSONFile::Exists(j, names) && "Invalid json path!");
+
+    json* path = &j;
+    for (const auto& name : names) {
+        path = &((*path)[name]);
+    }
+    return path;
 }
