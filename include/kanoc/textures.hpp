@@ -29,8 +29,8 @@ class SamplerTexture {
         void InitFromFile(FullDevice& vk, VkCommandPool& cbpool, GraphicsQueue& queue, const std::string& path, bool nearestEnabled=false);
         void InitColorReadWrite(FullDevice& vk, glm::ivec2& size, bool nearest=false);
         void InitIDReadWrite(FullDevice& vk, glm::ivec2& size);
-        void InitMSAAColor(FullDevice& vk, glm::ivec2& size, VkFormat sscformat);
-        void InitMSAADepth(FullDevice& vk, glm::ivec2& size);
+        void InitMSAAColor(FullDevice& vk, glm::ivec2 size, VkFormat sscformat);
+        void InitMSAADepth(FullDevice& vk, glm::ivec2 size);
         void Destroy(FullDevice& vk);
 
         void Resize(FullDevice& vk, glm::ivec2& size);

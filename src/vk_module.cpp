@@ -239,6 +239,9 @@ void VkModule::initSwapchain(InitStack &init, GLFWModule &glfw){
 		};
 		chk(vkCreateImageView(vk.ldevice.handle, &viewCI, nullptr, &ssc.views[i]));
 	}
+
+    ssc.msaaColTex.InitMSAAColor(vk, glm::ivec2(swapchainExtent.width, swapchainExtent.height), ssc.swapchainci.imageFormat);
+    ssc.msaaDepthTex.InitMSAADepth(vk, glm::ivec2(swapchainExtent.width, swapchainExtent.height));
 }
 
 void VkModule::initSynchronization(InitStack &init){
@@ -466,6 +469,9 @@ void VkModule::recreateSwapchains(GLFWModule &glfw){
 
     // depth
     ssc.depth.Resize(vk, windowDims);
+
+    ssc.msaaColTex.Resize(vk, windowDims);
+    ssc.msaaDepthTex.Resize(vk, windowDims);
 }
 
 void VkModule::WaitForIdle(){

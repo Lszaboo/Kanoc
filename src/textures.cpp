@@ -198,7 +198,7 @@ void SamplerTexture::InitIDReadWrite(FullDevice &vk, glm::ivec2 &size){
     createSampler(vk);
 }
 
-void SamplerTexture::InitMSAAColor(FullDevice &vk, glm::ivec2 &size, VkFormat sscformat){
+void SamplerTexture::InitMSAAColor(FullDevice &vk, glm::ivec2 size, VkFormat sscformat){
     imageci = {
         .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
         .imageType = VK_IMAGE_TYPE_2D,
@@ -237,7 +237,7 @@ void SamplerTexture::InitMSAAColor(FullDevice &vk, glm::ivec2 &size, VkFormat ss
     createSampler(vk);
 }
 
-void SamplerTexture::InitMSAADepth(FullDevice &vk, glm::ivec2 &size){
+void SamplerTexture::InitMSAADepth(FullDevice &vk, glm::ivec2 size){
     // FIXME: This is so ugly, the texture refactor should come soon.
     std::vector<VkFormat> formats{ VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT };
     VkFormat format = BasicTexture::supportedFormat(vk, formats, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);

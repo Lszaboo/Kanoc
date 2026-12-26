@@ -15,6 +15,9 @@ void SurfaceSwapChain::Destroy(FullDevice& vk){
 
 	depth.Destroy(vk);
 
+	msaaDepthTex.Destroy(vk);
+	msaaColTex.Destroy(vk);
+
 	vkDestroySwapchainKHR(vk.ldevice.handle, swapchain, nullptr);
 
 	vkDestroySurfaceKHR(vk.instance, surface, nullptr);

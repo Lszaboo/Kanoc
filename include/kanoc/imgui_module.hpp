@@ -18,7 +18,7 @@ class ImGuiModule{
         ImGuiStyle* style = nullptr;
 
         // functions
-        void Init(GLFWModule &glfw, VkModule &vk, const std::string& workingPath);
+        void Init(GLFWModule &glfw, VkModule &vk, const std::string& workingPath, bool multisample=false);
         void initDesriptorPool(VkModule &vk);
         void Load(JSONFile& f);
 
@@ -33,7 +33,7 @@ class ImGuiModule{
         void Save(JSONFile& f);
         void Destroy(VkModule &vk);
 
-        void InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f);
+        void InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f, bool multisample=false);
         void SaveAndDestroy(JSONFile& f, VkModule& vk);
 
         void updateSettingsGui();

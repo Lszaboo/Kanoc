@@ -15,7 +15,7 @@
 
 using json = nlohmann::json;
 
-void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workingPath){
+void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workingPath, bool multisample){
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImPlot::CreateContext();
@@ -24,8 +24,8 @@ void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workin
     style = &(ImGui::GetStyle());
     ImGui::StyleColorsClassic();
 
-    style->AntiAliasedLines = true;
-    style->AntiAliasedLinesUseTex = true;
+    style->AntiAliasedLines = false;
+    style->AntiAliasedLinesUseTex = false;
 
     initDesriptorPool(vk);
 
@@ -49,7 +49,9 @@ void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workin
         .pColorAttachmentFormats = &vk.ssc.swapchainci.imageFormat,
         .depthAttachmentFormat = vk.ssc.depth.imageci.format,
     };
-    //initInfo.PipelineInfoMain.MSAASamples
+    if (multisample) {
+        initInfo.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_4_BIT;
+    }
     ImGui_ImplVulkan_Init(&initInfo);
 
     std::string textFontPath = workingPath + "/fonts/Roboto.ttf";
@@ -147,8 +149,8 @@ void ImGuiModule::Destroy(VkModule& vk){
     vkDestroyDescriptorPool(vk.vk.ldevice.handle, pool, nullptr);
 }
 
-void ImGuiModule::InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f){
-    Init(glfw, vk, workingPath);
+void ImGuiModule::InitAndLoad(GLFWModule& glfw, VkModule& vk, const std::string& workingPath, JSONFile& f, bool multisample){
+    Init(glfw, vk, workingPath, multisample);
     Load(f);
 }
 

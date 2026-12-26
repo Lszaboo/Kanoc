@@ -1,6 +1,7 @@
 #include "kanoc/indexvk.hpp"
 
 #include "kanoc/chk.hpp"
+#include <vulkan/vulkan_core.h>
 
 void IndexVK::InitIndexes(Modules *m, ResourceOwners &resources){
     auto index_texture = SamplerTexture();
@@ -66,7 +67,7 @@ void IndexVK::InitDescriptors(Modules* m, ResourceOwners& resources){
     combinerDescriptors.resource->WriteSet(m->vkmod.vk, writeDescSet);
 }
 
-void IndexVK::InitCombinerPipeline(Modules* m, ResourceOwners& resources, std::vector<VkDescriptorSetLayout>& descriptorLayouts){
+void IndexVK::InitCombinerPipeline(Modules* m, ResourceOwners& resources, std::vector<VkDescriptorSetLayout>& descriptorLayouts, bool multisample){
     PipelineBuilder pb;
 
     // descriptors needed only.
@@ -114,7 +115,12 @@ void IndexVK::InitCombinerPipeline(Modules* m, ResourceOwners& resources, std::v
 
     // unused but needed line width and multisampling setup
     pb.defRasterizationCI = GraphicsPipeline::basicRasterizationci();
-    pb.defMultiSampleCI = GraphicsPipeline::basicMultisampleci();
+
+    if (multisample) {
+        pb.defMultiSampleCI = { .rasterizationSamples = VK_SAMPLE_COUNT_4_BIT };
+    }else{
+        pb.defMultiSampleCI = GraphicsPipeline::basicMultisampleci();
+    }
 
     combinerPipeline = resources.pipelines.Add("Index_Combiner_Pipeline", pb.Build(m->vkmod.vk));
 }
@@ -154,7 +160,7 @@ uint32_t IndexVK::readIdTex(glm::ivec2 windowSize, glm::ivec2 mouseCoord, uint32
     return static_cast<uint32_t*>(idbufs[frameIndex].resource->buf.allocationInfo.pMappedData)[idx];
 }
 
-void IndexVK::BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth, uint32_t& frameIndex){
+void IndexVK::BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, uint32_t& frameIndex, bool multisample){
     // transition image layouts
     // src: previous stage, and its usage (access) of the image
     // dst: next stage, and its usage (access) of the image
@@ -201,7 +207,6 @@ void IndexVK::BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize
     };
     vkCmdPipelineBarrier2(cmds.cb, &barrierci); // Memory barrier on buffer, just so copy is handled robustly
 
-
     cmds.ibc.Add({
         .srcStageMask = VK_PIPELINE_STAGE_2_TRANSFER_BIT,
         .srcAccessMask = VK_ACCESS_2_TRANSFER_READ_BIT,
@@ -212,48 +217,104 @@ void IndexVK::BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize
         .image = idtex.resource->image,
         .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 }
     });
-    cmds.ibc.Add({
-        .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .srcAccessMask = 0,
-        .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-        .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-        .newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
-        .image = ssc.images[nextsscimage], // set color attachment (imageIndex is next image)
-        .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 }
-    });
-    cmds.ibc.Add({
-        .srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
-        .srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-        .dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
-        .dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-        .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-        .newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
-        .image = ssc.depth.image, // set depth attachment
-        .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, .levelCount = 1, .layerCount = 1 }
-    });
-    cmds.ibc.RecordAndClearCommands(cmds.cb);
 
-    // setup dynamic rendering info
-    cmds.drc.Add({
-        .imageView = ssc.views[nextsscimage],
-        .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
-        .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
-        .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
-        .clearValue{.color{ 0.0f, 0.0f, 0.2f, 1.0f }}
-    });
-    cmds.drc.depth = {
-        .imageView = ssc.depth.view,
-        .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
-        .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
-        .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
-        .clearValue = {.depthStencil = {1.0f,  0}}
-    };
+    if (multisample) {
+        cmds.ibc.Add({
+            .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .image = ssc.msaaColTex.image,
+            .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1},
+        });
+        cmds.ibc.Add({
+            .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .srcAccessMask = 0,
+            .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .image = ssc.images[nextsscimage],
+            .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1},
+        });
+        cmds.ibc.Add({
+            .srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            .srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            .dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
+            .dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .image = ssc.msaaDepthTex.image, // set depth attachment
+            .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, .levelCount = 1, .layerCount = 1 }
+        });
+        cmds.ibc.RecordAndClearCommands(cmds.cb);
+
+        // setup dynamic rendering info
+        cmds.drc.Add({
+            .imageView = ssc.msaaColTex.view,
+            .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT,
+            .resolveImageView =  ssc.views[nextsscimage],
+            .resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+            .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
+            .clearValue{.color{ 0.0f, 0.0f, 0.2f, 1.0f }}
+        });
+        cmds.drc.depth = {
+            .imageView = ssc.msaaDepthTex.view,
+            .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+            .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+            .clearValue = {.depthStencil = {1.0f,  0}}
+        };
+
+    } else {
+        cmds.ibc.Add({
+            .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .srcAccessMask = 0,
+            .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+            .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .image = ssc.images[nextsscimage], // set color attachment (imageIndex is next image)
+            .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 }
+        });
+        cmds.ibc.Add({
+            .srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            .srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            .dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
+            .dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .image = ssc.depth.image, // set depth attachment
+            .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, .levelCount = 1, .layerCount = 1 }
+        });
+        cmds.ibc.RecordAndClearCommands(cmds.cb);
+
+        // setup dynamic rendering info
+        cmds.drc.Add({
+            .imageView = ssc.views[nextsscimage],
+            .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+            .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
+            .clearValue{.color{ 0.0f, 0.0f, 0.2f, 1.0f }}
+        });
+        cmds.drc.depth = {
+            .imageView = ssc.depth.view,
+            .imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+            .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+            .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+            .clearValue = {.depthStencil = {1.0f,  0}}
+        };
+    }
+
     cmds.drc.BeginDynamicRendering(cmds.cb, windowSize);
 
 }
 
-void IndexVK::RecordBindCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth){
+void IndexVK::RecordBindCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc){
     VkViewport vp{
         .width = static_cast<float>(windowSize.x),
         .height = static_cast<float>(windowSize.y),
@@ -272,12 +333,12 @@ void IndexVK::RecordBindCommands(CommandRecorders& cmds, glm::ivec2& windowSize,
     vkCmdBindDescriptorSets(cmds.cb, VK_PIPELINE_BIND_POINT_GRAPHICS, combinerPipeline.resource->layout, 0, 1, &combinerDescriptors.resource->sets[0], 0, nullptr);
 }
 
-void IndexVK::RecordDrawCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth){
+void IndexVK::RecordDrawCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc){
     // draw
     vkCmdDraw(cmds.cb, 3, 1, 0, 0);
 }
 
-void IndexVK::EndRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth){
+void IndexVK::EndRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc){
 
     cmds.drc.EndDynamicRendering(cmds.cb);
 

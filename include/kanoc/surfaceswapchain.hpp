@@ -18,6 +18,9 @@ class SurfaceSwapChain{
         std::vector<VkImageView> views;
         DepthTexture depth; // Depth for ssc rendering.
 
+        SamplerTexture msaaColTex;
+        SamplerTexture msaaDepthTex;
+
         std::vector<VkSemaphore> imageAcquiredSemaphores; // Signal this, when for this frame KHR image is available (size() == Max frames in flight).
         std::vector<VkSemaphore> imageRenderCompleteSemaphores; // Signal this, when this KHR image is complete (size() == KHR image amount).
 

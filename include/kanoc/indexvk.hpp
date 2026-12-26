@@ -39,15 +39,15 @@ class IndexVK{
         void InitIndexes(Modules* m, ResourceOwners& resources);
         void InitShader(Modules* m, ResourceOwners& resources);
         void InitDescriptors(Modules* m, ResourceOwners& resources);
-        void InitCombinerPipeline(Modules* m, ResourceOwners& resources, std::vector<VkDescriptorSetLayout>& descriptorLayouts);
+        void InitCombinerPipeline(Modules* m, ResourceOwners& resources, std::vector<VkDescriptorSetLayout>& descriptorLayouts, bool multisample=false);
 
         void Resize(VkModule& vkmod);
 
         void waitIdTexComplete(Modules* m);
         uint32_t readIdTex(glm::ivec2 windowSize, glm::ivec2 mouseCoord, uint32_t frameIndex);
 
-        void BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth, uint32_t& frameIndex);
-        void RecordBindCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth);
-        void RecordDrawCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth);
-        void EndRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, DepthTexture& sscdepth);
+        void BeginRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc, uint32_t& frameIndex, bool multisample=false);
+        void RecordBindCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc);
+        void RecordDrawCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc);
+        void EndRecordCommands(CommandRecorders& cmds, glm::ivec2& windowSize, uint32_t& nextsscimage, SurfaceSwapChain& ssc);
 };

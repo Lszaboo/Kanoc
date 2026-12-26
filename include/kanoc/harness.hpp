@@ -32,7 +32,7 @@ class Modules{
 
 
         template<typename AppT>
-        void Init(AppT* app, const std::string& argvzero){
+        void Init(AppT* app, const std::string& argvzero, bool multisample=false){
             auto dir = std::filesystem::absolute(argvzero).parent_path();
             workingPath = dir.string();
 
@@ -49,7 +49,8 @@ class Modules{
                 glfwmod,
                 vkmod,
                 workingPath,
-                settingsWin.jfile
+                settingsWin.jfile,
+                multisample
             );
         }
 
@@ -113,11 +114,11 @@ class Harness{
         AppT* app = nullptr;
         Modules* modules = nullptr;
 
-        void Init(const std::string& argvzero){
+        void Init(const std::string& argvzero, bool multisample=false){
             app = new AppT();
             modules = new Modules();
 
-            modules->Init(app, argvzero);
+            modules->Init(app, argvzero, multisample);
             app->Init(modules);
         }
 
