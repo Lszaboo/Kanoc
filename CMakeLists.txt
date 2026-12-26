@@ -40,6 +40,7 @@ macro(kanoc_setup_imgui)
       ${imgui_SOURCE_DIR}/imgui_draw.cpp
       ${imgui_SOURCE_DIR}/imgui_tables.cpp
       ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+      ${imgui_SOURCE_DIR}/imgui_demo.cpp
       # GLFW + Vulkan backend
       ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
       ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
@@ -72,6 +73,7 @@ macro(kanoc_setup_implot)
   add_library(implot STATIC
     ${implot_SOURCE_DIR}/implot.cpp
     ${implot_SOURCE_DIR}/implot_items.cpp
+    ${implot_SOURCE_DIR}/implot_demo.cpp
   )
 
   target_include_directories(implot PUBLIC

@@ -24,6 +24,9 @@ void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workin
     style = &(ImGui::GetStyle());
     ImGui::StyleColorsClassic();
 
+    style->AntiAliasedLines = true;
+    style->AntiAliasedLinesUseTex = true;
+
     initDesriptorPool(vk);
 
     // Setup Platform/Renderer bindings
@@ -46,6 +49,7 @@ void ImGuiModule::Init(GLFWModule &glfw, VkModule &vk, const std::string& workin
         .pColorAttachmentFormats = &vk.ssc.swapchainci.imageFormat,
         .depthAttachmentFormat = vk.ssc.depth.imageci.format,
     };
+    //initInfo.PipelineInfoMain.MSAASamples
     ImGui_ImplVulkan_Init(&initInfo);
 
     std::string textFontPath = workingPath + "/fonts/Roboto.ttf";

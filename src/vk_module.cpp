@@ -372,7 +372,7 @@ void VkModule::updateSubmitCommandBuffer(){
         .commandBuffer = cb
     };
 
-    // signal this semaphore, when color attachmet is completed
+    // signal this semaphore, when color attachment is completed
     // imageIndex is the current KHR image
     VkSemaphoreSubmitInfo signalSemaphoreInfo{
         .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
